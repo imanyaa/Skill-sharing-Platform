@@ -1,0 +1,158 @@
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+/* FULL BACKGROUND WITH PARALLAX EFFECT */
+.home-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 8%;
+  overflow: hidden;
+
+  animation: bgMove 30s ease-in-out infinite alternate;
+}
+
+/* PARALLAX BACKGROUND SHIFT */
+@keyframes bgMove {
+  0% { background-position: center top; }
+  100% { background-position: center bottom; }
+}
+
+/* LOGIN CARD */
+.login-card {
+  position: relative;
+  width: 480px;
+  padding: 50px 45px;
+  border-radius: 22px;
+
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+  color: #2d2d2d;
+
+  transform: scale(0.9);
+  opacity: 0;
+  animation: fadeScale 0.9s ease forwards;
+
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* FADE + SCALE ENTRANCE */
+@keyframes fadeScale {
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* HOVER EFFECT */
+.login-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 35px 80px rgba(79, 70, 229, 0.35);
+}
+
+/* TEXT */
+.login-card h1 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  font-size: 15px;
+  margin-bottom: 30px;
+  color: #777;
+}
+
+/* INPUTS */
+.input-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-group label {
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: #555;
+}
+
+.input-group input {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  font-size: 15px;
+  transition: all 0.3s ease;
+}
+
+.input-group input:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 10px rgba(79, 70, 229, 0.3);
+  outline: none;
+}
+
+/* BUTTON */
+.signin-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  margin-top: 15px;
+  background: linear-gradient(135deg, #4f46e5, #6d28d9);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.signin-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(79, 70, 229, 0.4);
+}
+
+/* DIVIDER */
+.divider {
+  text-align: center;
+  margin: 25px 0;
+  font-size: 14px;
+  color: #777;
+}
+
+/* GOOGLE BUTTON */
+.google-btn {
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.google-btn img {
+  width: 40px;
+  transition: 0.3s;
+}
+
+.google-btn img:hover {
+  transform: scale(1.2) rotate(8deg);
+}
+
+/* SIGNUP TEXT */
+.signup-text {
+  margin-top: 25px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.signup-text span {
+  color: #4f46e5;
+  font-weight: 600;
+  cursor: pointer;
+}
