@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
 import "./signup.css";
-import bgImage from "../assets/2.png";
+import bgImage from "../assets/ss.png";
 
 const SignUpPage = () => {
   const navigate = useNavigate();
@@ -22,24 +22,40 @@ const SignUpPage = () => {
     }
 
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      // ✅ Save first login flag
+      localStorage.setItem(
+        "firstLogin_" + userCredential.user.email,
+        "true"
+      );
+
       alert("Account created successfully!");
-      navigate("/"); // go to sign in page
+
+      // ✅ Go directly to dashboard
+      navigate("/dashboard");
+
     } catch (err) {
       setError(err.message);
     }
   };
 
   return (
-    <div
-      className="signup-container"
-      style={{ backgroundImage: `url(${bgImage})` }}
-    >
+    <div className="signup-container">
+      {/* SIGNUP CARD - LEFT SIDE */}
       <div className="signup-card">
         <h1>Create Account</h1>
         <p className="subtitle">Join us and start your journey</p>
 
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        {error && (
+          <p style={{ color: "red", marginBottom: "15px" }}>
+            {error}
+          </p>
+        )}
 
         <div className="input-group">
           <label>Email</label>
@@ -79,6 +95,15 @@ const SignUpPage = () => {
           Already have an account?{" "}
           <span onClick={() => navigate("/")}>Sign In</span>
         </div>
+      </div>
+
+      {/* IMAGE - RIGHT SIDE */}
+      <div className="right-section">
+        <img
+          src={bgImage}
+          alt="Learning Illustration"
+          className="right-image"
+        />
       </div>
     </div>
   );

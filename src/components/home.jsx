@@ -7,7 +7,7 @@ import {
 } from "firebase/auth";
 import { auth } from "../firebase";
 import "./home.css";
-import heroImg from "../assets/sign.png";
+import heroImg from "../assets/ss.png";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -16,7 +16,6 @@ const Home = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // ✅ Email & Password Login
   const handleEmailLogin = async () => {
     try {
       const userCredential = await signInWithEmailAndPassword(
@@ -27,14 +26,13 @@ const Home = () => {
 
       console.log("Logged In User:", userCredential.user);
       alert("Login Successful!");
-      navigate("/dashboard"); // change if needed
+      navigate("/dashboard");
     } catch (error) {
       console.error("Login Error:", error.message);
       alert(error.message);
     }
   };
 
-  // ✅ Google Login
   const handleGoogleSignIn = async () => {
     try {
       const result = await signInWithPopup(auth, provider);
@@ -48,12 +46,14 @@ const Home = () => {
   };
 
   return (
-    <div
-      className="home-container"
-      style={{ backgroundImage: `url(${heroImg})` }}
-    >
-      <div className="overlay"></div>
+    <div className="home-container">
 
+      {/* LEFT SIDE IMAGE */}
+      <div className="left-section">
+        <img src={heroImg} alt="Learning" className="left-image" />
+      </div>
+
+      {/* LOGIN CARD */}
       <div className="login-card">
         <h1>Welcome Back!</h1>
         <p className="subtitle">Sign in to your account</p>
@@ -88,7 +88,6 @@ const Home = () => {
           <img
             src="https://cdn-icons-png.flaticon.com/512/281/281764.png"
             alt="Google"
-            style={{ width: "30px", cursor: "pointer" }}
           />
         </div>
 
