@@ -24,9 +24,26 @@ const Home = () => {
         password
       );
 
-      console.log("Logged In User:", userCredential.user);
+      const uid = userCredential.user.uid;
+
+      // 🔥 ADD THIS
+      console.log("Logged in UID (Email Login):", uid);
+
+      // Fetch user role from backend using UID
+      const response = await fetch(
+        `http://localhost:5000/api/users/${uid}`
+      );
+
+      const userData = await response.json();
+      console.log("User Data From Backend:", userData);
+
+      if (userData.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/dashboard");
+      }
+
       alert("Login Successful!");
-      navigate("/dashboard");
     } catch (error) {
       console.error("Login Error:", error.message);
       alert(error.message);
@@ -36,9 +53,27 @@ const Home = () => {
   const handleGoogleSignIn = async () => {
     try {
       const result = await signInWithPopup(auth, provider);
-      console.log("Google User:", result.user);
+
+      const uid = result.user.uid;
+
+      // 🔥 ADD THIS
+      console.log("Logged in UID (Google):", uid);
+
+      // Fetch user role from backend using UID
+      const response = await fetch(
+        `http://localhost:5000/api/users/${uid}`
+      );
+
+      const userData = await response.json();
+      console.log("User Data From Backend:", userData);
+
+      if (userData.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/dashboard");
+      }
+
       alert("Login Successful!");
-      navigate("/dashboard");
     } catch (error) {
       console.error("Google Sign-In Error:", error.message);
       alert(error.message);
@@ -48,12 +83,10 @@ const Home = () => {
   return (
     <div className="home-container">
 
-      {/* LEFT SIDE IMAGE */}
       <div className="left-section">
         <img src={heroImg} alt="Learning" className="left-image" />
       </div>
 
-      {/* LOGIN CARD */}
       <div className="login-card">
         <h1>Welcome Back!</h1>
         <p className="subtitle">Sign in to your account</p>
