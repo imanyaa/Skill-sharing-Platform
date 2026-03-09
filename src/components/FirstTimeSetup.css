@@ -1,63 +1,112 @@
-/* Overlay */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.4);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
+.modal-overlay{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100vh;
+  background:rgba(0,0,0,0.5);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:999;
 }
 
-/* Box */
-.modal-box {
-  background: white;
-  width: 400px;
-  padding: 40px;
-  border-radius: 20px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+.profile-box{
+  background:white;
+  padding:40px;
+  width:800px;
+  border-radius:15px;
 }
 
-.modal-box h2 {
-  margin-bottom: 20px;
-  color: #4f46e5;
+/* Top Image */
+.profile-image{
+  display:flex;
+  justify-content:center;
+  margin-bottom:10px;
 }
 
-/* Form */
-.form-group {
-  margin-bottom: 20px;
+.profile-image img{
+  width:200px;
+  object-fit:contain;
 }
 
-.form-group label {
-  display: block;
-  margin-bottom: 6px;
+.profile-box h2{
+  text-align:center;
+  color:#6c4df6;
 }
 
-.form-group input,
-.form-group select {
-  width: 100%;
-  padding: 10px 15px;
-  border-radius: 20px;
-  border: 2px solid #4f46e5;
-  outline: none;
+.subtitle{
+  text-align:center;
+  margin-bottom:30px;
+  color:#666;
 }
 
-/* Button */
-.submit-btn {
-  width: 100%;
-  padding: 12px;
-  border-radius: 25px;
-  border: none;
-  background: linear-gradient(135deg, #4f46e5, #6366f1);
-  color: white;
-  cursor: pointer;
-  font-weight: 600;
-  transition: 0.3s;
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:30px;
 }
 
-.submit-btn:hover {
-  transform: scale(1.05);
+.section h3{
+  margin-bottom:15px;
+  color:#6c4df6;
+}
+
+.section input,
+.section select,
+.section textarea{
+  width:100%;
+  padding:10px;
+  margin-bottom:12px;
+  border:1px solid #ddd;
+  border-radius:8px;
+}
+
+.section textarea{
+  height:70px;
+}
+
+/* Switch */
+.switch{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.switch label{
+  font-size:14px;
+  color:#333;
+}
+
+.switch input{
+  width:auto;
+  cursor:pointer;
+}
+
+/* Center Button */
+.buttons-center{
+  display:flex;
+  justify-content:center;
+  margin-top:25px;
+}
+
+.save{
+  padding:10px 35px;
+  border:none;
+  background:linear-gradient(90deg,#6c4df6,#8e6cff);
+  color:white;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:15px;
+}
+
+.save:hover{
+  opacity:0.9;
+}
+
+.message{
+  margin-top:15px;
+  text-align:center;
+  font-weight:bold;
 }

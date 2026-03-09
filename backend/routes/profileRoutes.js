@@ -5,17 +5,16 @@ const router = express.Router();
 
 router.post("/", async (req, res) => {
   try {
-    const { name, phone, role } = req.body;
 
-    const newProfile = new Profile({
-      name,
-      phone,
-      role
-    });
+    const newProfile = new Profile(req.body); // save all fields
 
     await newProfile.save();
 
-    res.status(201).json({ message: "Profile saved successfully" });
+    res.status(201).json({
+      message: "Profile saved successfully",
+      profile: newProfile
+    });
+
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: error.message });

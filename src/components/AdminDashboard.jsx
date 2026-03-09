@@ -1,8 +1,19 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
   const [activeSection, setActiveSection] = useState("Dashboard");
+
+  // ✅ NEW STATE FOR TOTAL USERS
+  const [totalUsers, setTotalUsers] = useState(0);
+
+  // ✅ FETCH USERS COUNT FROM BACKEND
+  useEffect(() => {
+    fetch("http://localhost:5000/api/admin/users-count")
+      .then((res) => res.json())
+      .then((data) => setTotalUsers(data.totalUsers))
+      .catch((err) => console.log("Error fetching users:", err));
+  }, []);
 
   const renderContent = () => {
     switch (activeSection) {
@@ -80,7 +91,7 @@ function AdminDashboard() {
   return (
     <div className="admin-container">
       
-      {/* Top Bar (Search Removed) */}
+      {/* Top Bar */}
       <div className="top-bar">
         <div className="admin-profile">A</div>
       </div>
@@ -98,7 +109,8 @@ function AdminDashboard() {
           onClick={() => setActiveSection("Users")}
           style={{ cursor: "pointer" }}
         >
-          <h2>12,540</h2>
+          {/* ✅ DYNAMIC VALUE */}
+          <h2>{totalUsers}</h2>
           <p>Total Users</p>
         </div>
 
