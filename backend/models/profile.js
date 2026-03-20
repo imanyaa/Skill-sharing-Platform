@@ -2,6 +2,12 @@ import mongoose from "mongoose";
 
 const profileSchema = new mongoose.Schema({
 
+  email: {
+    type: String,
+    required: true,
+    unique: true
+  },
+
   name: {
     type: String,
     required: true
@@ -41,6 +47,6 @@ const profileSchema = new mongoose.Schema({
     type: Number
   }
 
-});
+}, { timestamps: true });
 
 export default mongoose.model("Profile", profileSchema);

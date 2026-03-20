@@ -4,6 +4,7 @@ import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
 import "./signup.css";
 import bgImage from "../assets/ss.png";
+import FirstTimeSetup from "./FirstTimeSetup";
 
 const SignUpPage = () => {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ const SignUpPage = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [showFirstTimeSetup, setShowFirstTimeSetup] = useState(false);
 
   const handleSignUp = async () => {
     setError("");
@@ -28,16 +30,10 @@ const SignUpPage = () => {
         password
       );
 
-      // ✅ Save first login flag
-      localStorage.setItem(
-        "firstLogin_" + userCredential.user.email,
-        "true"
-      );
-
       alert("Account created successfully!");
 
-      // ✅ Go directly to dashboard
-      navigate("/dashboard");
+      // Show profile setup modal before going to dashboard
+      setShowFirstTimeSetup(true);
 
     } catch (err) {
       setError(err.message);
@@ -105,6 +101,10 @@ const SignUpPage = () => {
           className="right-image"
         />
       </div>
+
+      {showFirstTimeSetup && (
+        <FirstTimeSetup onClose={() => setShowFirstTimeSetup(false)} />
+      )}
     </div>
   );
 };

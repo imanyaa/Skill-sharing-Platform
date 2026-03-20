@@ -21,4 +21,20 @@ router.post("/", async (req, res) => {
   }
 });
 
+router.get("/:email", async (req, res) => {
+  try {
+    const { email } = req.params;
+    const profile = await Profile.findOne({ email });
+
+    if (!profile) {
+      return res.status(404).json({ message: "Profile not found" });
+    }
+
+    res.status(200).json(profile);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 export default router;

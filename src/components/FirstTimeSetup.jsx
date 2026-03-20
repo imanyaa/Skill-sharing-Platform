@@ -59,6 +59,7 @@ const FirstTimeSetup = ({ onClose }) => {
 
         if (user) {
           localStorage.setItem("userName_" + user.email, formData.name);
+          localStorage.setItem("firstLogin_" + user.email, "true");
         }
 
         setMessage("✅ Profile saved successfully!");

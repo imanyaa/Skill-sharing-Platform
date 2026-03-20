@@ -14,28 +14,59 @@ export default function Profile() {
   const [saved, setSaved] = useState(false);
 
   const [formData, setFormData] = useState({
-    fullName: "Dinesh Mirdissanayake",
-    username: "dmirdissanayake",
-    email: "dmirdissanayake@example.com",
-    phone: "+94 71 123 4567",
-    city: "Colombo, Sri Lanka",
-    bio: "Passionate developer specializing in building modern web applications with React and Node.js. Eager to share my knowledge and help others learn coding skills.",
-    skills: ["React", "Node.js", "JavaScript", "UI/UX"],
-    groupsJoined: ["React Developers", "JavaScript Enthusiasts", "Full Stack Developers"],
-    certificates: ["Web Development Certificate", "React Fundamentals"],
+    fullName: "",
+    username: "",
+    email: "",
+    phone: "",
+    city: "",
+    bio: "",
+    skills: [],
+    groupsJoined: [],
+    certificates: [],
     experience: "Beginner",
-    isPremium: true,
-    offerPaidSessions: true,
+    isPremium: false,
+    offerPaidSessions: false,
     pricePerHour: 10,
-    joinedDate: "April 2024"
+    joinedDate: ""
   });
 
   useEffect(() => {
     const current = auth.currentUser;
     if (current) {
       setUser(current);
+      // Fetch profile data
+      fetchProfile(current.email);
     }
   }, []);
+
+  const fetchProfile = async (email) => {
+    try {
+      const response = await fetch(`http://localhost:5000/api/profile/${email}`);
+      if (response.ok) {
+        const profile = await response.json();
+        setFormData({
+          fullName: profile.name || "",
+          username: profile.email?.split("@")[0] || "",
+          email: profile.email || "",
+          phone: profile.phone || "",
+          city: profile.location || "",
+          bio: profile.bio || "",
+          skills: profile.skills ? profile.skills.split(", ") : [],
+          groupsJoined: [], // Assuming groups are not stored yet
+          certificates: [], // Assuming certificates are not stored yet
+          experience: profile.experience || "Beginner",
+          isPremium: false, // Assuming not stored
+          offerPaidSessions: profile.paidSessions || false,
+          pricePerHour: profile.price || 10,
+          joinedDate: profile.createdAt ? new Date(profile.createdAt).toLocaleDateString() : ""
+        });
+      } else {
+        console.log("Profile not found, using defaults");
+      }
+    } catch (error) {
+      console.error("Error fetching profile:", error);
+    }
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
