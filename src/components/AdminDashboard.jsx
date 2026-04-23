@@ -1,149 +1,329 @@
 import React, { useState, useEffect } from "react";
+import axios from "axios";
 import "./AdminDashboard.css";
+import {
+  FaHome,
+  FaUsers,
+  FaVideo,
+  FaBook,
+  FaTrash,
+  FaPlus
+} from "react-icons/fa";
 
 function AdminDashboard() {
-  const [activeSection, setActiveSection] = useState("Dashboard");
+  const [active, setActive] = useState("Dashboard");
 
-  // ✅ NEW STATE FOR TOTAL USERS
-  const [totalUsers, setTotalUsers] = useState(0);
+  const [users, setUsers] = useState([]);
+  const [videos, setVideos] = useState([]);
+  const [courses, setCourses] = useState([]);
 
-  // ✅ FETCH USERS COUNT FROM BACKEND
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [selectedCourse, setSelectedCourse] = useState(null); // ✅ NEW
+  const [deleteCourseId, setDeleteCourseId] = useState(null);
+  const [deleteVideoId, setDeleteVideoId] = useState(null);
+
+  const [showVideoModal, setShowVideoModal] = useState(false);
+  const [showCourseModal, setShowCourseModal] = useState(false);
+
+  const [videoData, setVideoData] = useState({});
+  const [courseData, setCourseData] = useState({
+    title: "",
+    description: "",
+    files: []
+  });
+
   useEffect(() => {
-    fetch("http://localhost:5000/api/admin/users-count")
-      .then((res) => res.json())
-      .then((data) => setTotalUsers(data.totalUsers))
-      .catch((err) => console.log("Error fetching users:", err));
+    fetchAll();
   }, []);
 
-  const renderContent = () => {
-    switch (activeSection) {
-      case "Users":
-        return (
-          <div className="section-box">
-            <h3>User Management</h3>
-            <p>Manage users, roles and account status.</p>
-          </div>
-        );
+  const fetchAll = async () => {
+    const [u, v, c] = await Promise.all([
+      axios.get("http://localhost:5000/api/profile"),
+      axios.get("http://localhost:5000/api/videos"),
+      axios.get("http://localhost:5000/api/courses")
+    ]);
 
-      case "Videos":
-        return (
-          <div className="section-box">
-            <h3>Video Management</h3>
-            <p>Manage uploaded videos and content approvals.</p>
-          </div>
-        );
+    setUsers(u.data || []);
+    setVideos(v.data || []);
+    setCourses(c.data || []);
+  };
 
-      case "Reviews":
-        return (
-          <div className="section-box">
-            <h3>Review Management</h3>
-            <p>Approve, delete and monitor user reviews.</p>
-          </div>
-        );
+  /* DELETE */
+  const deleteUser = async (id) => {
+    await axios.delete(`http://localhost:5000/api/profile/${id}`);
+    setSelectedUser(null);
+    fetchAll();
+  };
 
-      case "Skills":
-        return (
-          <div className="section-box">
-            <h3>Skills Management</h3>
-            <p>Approve, edit and manage platform skills.</p>
-          </div>
-        );
+  const confirmDeleteVideo = async () => {
+    await axios.delete(`http://localhost:5000/api/videos/${deleteVideoId}`);
+    setDeleteVideoId(null);
+    fetchAll();
+  };
 
-      default:
-        return (
-          <div className="sections">
-            <div
-              className="section-box clickable"
-              onClick={() => setActiveSection("Users")}
-            >
-              <h3>User Management</h3>
-              <p>Manage users, roles and account status.</p>
-            </div>
+  const confirmDeleteCourse = async () => {
+    await axios.delete(`http://localhost:5000/api/courses/${deleteCourseId}`);
+    setDeleteCourseId(null);
+    fetchAll();
+  };
 
-            <div
-              className="section-box clickable"
-              onClick={() => setActiveSection("Videos")}
-            >
-              <h3>Video Management</h3>
-              <p>Manage uploaded videos and content approvals.</p>
-            </div>
+  /* UPLOAD VIDEO */
+  const uploadVideo = async () => {
+    const formData = new FormData();
+    formData.append("title", videoData.title);
+    formData.append("video", videoData.file);
 
-            <div
-              className="section-box clickable"
-              onClick={() => setActiveSection("Reviews")}
-            >
-              <h3>Review Management</h3>
-              <p>Approve, delete and monitor user reviews.</p>
-            </div>
+    await axios.post("http://localhost:5000/api/videos/upload", formData);
 
-            <div
-              className="section-box clickable"
-              onClick={() => setActiveSection("Skills")}
-            >
-              <h3>Skills Management</h3>
-              <p>Approve, edit and manage platform skills.</p>
-            </div>
-          </div>
-        );
+    setShowVideoModal(false);
+    fetchAll();
+  };
+
+  /* UPLOAD COURSE */
+  const uploadCourse = async () => {
+    if (courseData.files.length < 1) {
+      alert("At least 1 video required");
+      return;
     }
+
+    const formData = new FormData();
+    formData.append("title", courseData.title);
+    formData.append("description", courseData.description);
+
+    courseData.files.forEach(file => {
+      formData.append("videos", file);
+    });
+
+    await axios.post("http://localhost:5000/api/courses", formData);
+
+    setShowCourseModal(false);
+    fetchAll();
   };
 
   return (
-    <div className="admin-container">
-      
-      {/* Top Bar */}
-      <div className="top-bar">
-        <div className="admin-profile">A</div>
-      </div>
+    <div className="dashboard">
 
-      {/* Welcome Card */}
-      <div className="welcome-card">
-        <h1>Welcome back, Admin 👋</h1>
-        <p>Here’s an overview of the platform.</p>
-      </div>
+      {/* SIDEBAR */}
+      <div className="sidebar">
+        <h2>SkillHub</h2>
 
-      {/* Stats Cards */}
-      <div className="stats">
-        <div
-          className="stat-card"
-          onClick={() => setActiveSection("Users")}
-          style={{ cursor: "pointer" }}
-        >
-          {/* ✅ DYNAMIC VALUE */}
-          <h2>{totalUsers}</h2>
-          <p>Total Users</p>
+        <div onClick={() => setActive("Dashboard")} className={active==="Dashboard"?"active":""}>
+          <FaHome /> Dashboard
         </div>
-
-        <div
-          className="stat-card"
-          onClick={() => setActiveSection("Videos")}
-          style={{ cursor: "pointer" }}
-        >
-          <h2>875</h2>
-          <p>Total Videos</p>
+        <div onClick={() => setActive("Users")} className={active==="Users"?"active":""}>
+          <FaUsers /> Users
         </div>
-
-        <div
-          className="stat-card"
-          onClick={() => setActiveSection("Reviews")}
-          style={{ cursor: "pointer" }}
-        >
-          <h2>1,432</h2>
-          <p>Reviews</p>
+        <div onClick={() => setActive("Videos")} className={active==="Videos"?"active":""}>
+          <FaVideo /> Videos
         </div>
-
-        <div
-          className="stat-card"
-          onClick={() => setActiveSection("Skills")}
-          style={{ cursor: "pointer" }}
-        >
-          <h2>320</h2>
-          <p>Total Skills</p>
+        <div onClick={() => setActive("Courses")} className={active==="Courses"?"active":""}>
+          <FaBook /> Courses
         </div>
       </div>
 
-      {/* Dynamic Content */}
-      {renderContent()}
+      {/* MAIN */}
+      <div className="main">
+
+        <div className="hero">
+          <h1>Admin Dashboard</h1>
+          <p>Manage users, videos & courses</p>
+        </div>
+
+        {/* DASHBOARD */}
+        {active === "Dashboard" && (
+          <>
+            <h3>Latest Videos</h3>
+            <div className="video-grid">
+              {videos.slice(0,6).map(v => (
+                <div className="video-card" key={v._id}>
+                  <video src={`http://localhost:5000${v.videoUrl}`} controls />
+                  <p>{v.title}</p>
+                </div>
+              ))}
+            </div>
+
+            <h3>Latest Courses</h3>
+            <div className="course-grid">
+              {courses.slice(0,4).map(c => (
+                <div className="course-card" key={c._id}
+                  onClick={()=>setSelectedCourse(c)}
+                >
+                  {c.videos?.length > 0 && (
+                    <video src={c.videos[0].url} />
+                  )}
+                  <h4>{c.title}</h4>
+                  <p>{c.description}</p>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {/* USERS */}
+        {active === "Users" && (
+          <div className="list">
+            {users.map(u => (
+              <div className="user-item" key={u._id}
+                onClick={()=>setSelectedUser(u)}
+              >
+                {u.name}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* VIDEOS */}
+        {active === "Videos" && (
+          <>
+            <div className="header">
+              <h3>Videos</h3>
+              <button onClick={()=>setShowVideoModal(true)}><FaPlus/></button>
+            </div>
+
+            <div className="video-grid">
+              {videos.map(v => (
+                <div className="video-card" key={v._id}>
+                  <video src={`http://localhost:5000${v.videoUrl}`} controls />
+                  <p>{v.title}</p>
+
+                  <FaTrash onClick={()=>setDeleteVideoId(v._id)} />
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {/* COURSES */}
+        {active === "Courses" && (
+          <>
+            <div className="header">
+              <h3>Courses</h3>
+              <button onClick={()=>setShowCourseModal(true)}><FaPlus/></button>
+            </div>
+
+            <div className="course-grid">
+              {courses.map(c => (
+                <div className="course-card" key={c._id}
+                  onClick={()=>setSelectedCourse(c)}
+                >
+                  {c.videos?.length > 0 && (
+                    <video src={c.videos[0].url} />
+                  )}
+                  <h4>{c.title}</h4>
+                  <p>{c.description}</p>
+                  <span>{c.videos?.length} videos</span>
+
+                  <FaTrash onClick={(e)=>{
+                    e.stopPropagation();
+                    setDeleteCourseId(c._id);
+                  }} />
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+      </div>
+
+      {/* USER DELETE CONFIRM */}
+      {selectedUser && (
+        <div className="overlay">
+          <div className="modal confirm">
+            <h3>Delete {selectedUser.name}?</h3>
+            <div className="actions">
+              <button onClick={()=>deleteUser(selectedUser._id)}>Yes</button>
+              <button onClick={()=>setSelectedUser(null)}>No</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* COURSE VIDEO MODAL */}
+      {selectedCourse && (
+        <div className="overlay">
+          <div className="modal large">
+            <h3>{selectedCourse.title}</h3>
+
+            <div className="video-grid">
+              {selectedCourse.videos.map((v,i)=>(
+                <div key={i} className="video-card">
+                  <video src={v.url} controls />
+                  <p>{v.title}</p>
+                </div>
+              ))}
+            </div>
+
+            <button onClick={()=>setSelectedCourse(null)}>Close</button>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE VIDEO */}
+      {deleteVideoId && (
+        <div className="overlay">
+          <div className="modal confirm">
+            <h3>Delete Video?</h3>
+            <div className="actions">
+              <button onClick={confirmDeleteVideo}>Yes</button>
+              <button onClick={()=>setDeleteVideoId(null)}>No</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE COURSE */}
+      {deleteCourseId && (
+        <div className="overlay">
+          <div className="modal confirm">
+            <h3>Delete Course?</h3>
+            <div className="actions">
+              <button onClick={confirmDeleteCourse}>Yes</button>
+              <button onClick={()=>setDeleteCourseId(null)}>No</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VIDEO MODAL */}
+      {showVideoModal && (
+        <div className="overlay">
+          <div className="modal">
+            <h3>Upload Video</h3>
+
+            <input placeholder="Title"
+              onChange={e=>setVideoData({...videoData,title:e.target.value})} />
+
+            <input type="file"
+              onChange={e=>setVideoData({...videoData,file:e.target.files[0]})} />
+
+            <button onClick={uploadVideo}>Upload</button>
+          </div>
+        </div>
+      )}
+
+      {/* COURSE MODAL */}
+      {showCourseModal && (
+        <div className="overlay">
+          <div className="modal">
+            <h3>Create Course</h3>
+
+            <input placeholder="Title"
+              onChange={e=>setCourseData({...courseData,title:e.target.value})} />
+
+            <textarea placeholder="Description"
+              onChange={e=>setCourseData({...courseData,description:e.target.value})} />
+
+            <input type="file" multiple
+              onChange={e=>setCourseData({
+                ...courseData,
+                files: Array.from(e.target.files)
+              })} />
+
+            <button onClick={uploadCourse}>Create</button>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

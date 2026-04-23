@@ -13,6 +13,21 @@ const userSchema = new mongoose.Schema({
 // 🔥 Force exact collection name = "users"
 const User = mongoose.model("User", userSchema, "users");
 
+/* =========================
+   ✅ ADD THIS (GET ALL USERS)
+========================= */
+router.get("/", async (req, res) => {
+  try {
+    const users = await User.find();
+    res.json(users); // 🔥 IMPORTANT: return array
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+/* =========================
+   EXISTING (KEEP THIS)
+========================= */
 router.get("/:uid", async (req, res) => {
   try {
     console.log("Searching UID:", req.params.uid);
@@ -26,6 +41,18 @@ router.get("/:uid", async (req, res) => {
     }
 
     res.json(user);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+/* =========================
+   ✅ ADD DELETE (for admin)
+========================= */
+router.delete("/:id", async (req, res) => {
+  try {
+    await User.findByIdAndDelete(req.params.id);
+    res.json({ message: "User deleted" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

@@ -1,6 +1,6 @@
 .live-sessions {
   padding: 20px;
-  background: #f4f6fb;
+  background: #f5f7fb;
   min-height: 100vh;
 }
 
@@ -8,262 +8,81 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
 }
 
 .header h2 {
-  color: #333;
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 28px;
-}
-
-.add-btn {
-  background: #6366f1;
-  color: white;
-  border: none;
-  padding: 12px 20px;
-  border-radius: 10px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-  transition: 0.2s;
-}
-
-.add-btn:hover {
-  background: #4f46e5;
-  transform: translateY(-2px);
-}
-
-.sessions-container {
-  display: grid;
-  gap: 30px;
 }
 
 .section {
-  background: white;
-  padding: 25px;
-  border-radius: 15px;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  margin-top: 30px;
 }
 
 .section h3 {
-  color: #333;
-  margin-bottom: 20px;
-  font-size: 22px;
-  border-bottom: 2px solid #eef1ff;
-  padding-bottom: 10px;
+  margin-bottom: 15px;
 }
 
 .sessions-list {
-  display: grid;
-  gap: 15px;
-}
-
-.session-card {
-  background: #f8f9ff;
-  padding: 20px;
-  border-radius: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: 0.2s;
-  border-left: 4px solid #6366f1;
-}
-
-.session-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-}
-
-.session-card.past {
-  background: #f5f5f5;
-  border-left-color: #6b7280;
-  opacity: 0.8;
-}
-
-.session-info h4 {
-  color: #333;
-  margin-bottom: 8px;
-  font-size: 18px;
-}
-
-.session-info p {
-  color: #666;
-  margin-bottom: 10px;
-}
-
-.session-details {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: #888;
-  font-size: 14px;
-}
-
-.session-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.join-btn {
-  background: #10b981;
-  color: white;
-  text-decoration: none;
-  padding: 10px 15px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  transition: 0.2s;
-}
-
-.join-btn:hover {
-  background: #059669;
-  transform: translateY(-1px);
-}
-
-.view-recording-btn {
-  background: #6b7280;
-  color: white;
-  border: none;
-  padding: 10px 15px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.view-recording-btn:hover {
-  background: #4b5563;
-}
-
-.no-sessions {
-  text-align: center;
-  color: #888;
-  font-style: italic;
-  padding: 40px;
-}
-
-/* Popup Styles */
-.popup {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.popup-content {
-  background: white;
-  padding: 30px;
-  border-radius: 15px;
-  width: 450px;
-  max-width: 90%;
-  animation: popup 0.3s ease;
-}
-
-.popup-content h2 {
-  margin-bottom: 20px;
-  color: #333;
-  text-align: center;
-}
-
-.popup-content form {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
 
-.popup-content input,
-.popup-content textarea {
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: 0.2s;
-}
-
-.popup-content input:focus,
-.popup-content textarea:focus {
-  outline: none;
-  border-color: #6366f1;
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1);
-}
-
-.popup-buttons {
+.session-card {
+  background: white;
+  border-radius: 12px;
+  padding: 15px;
   display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  margin-top: 10px;
+  justify-content: space-between;
+  align-items: center;
+  transition: 0.3s;
+  border-left: 5px solid #4caf50;
 }
 
-.popup-buttons button {
-  padding: 10px 20px;
+.session-card:hover {
+  transform: scale(1.01);
+}
+
+.session-card.past {
+  border-left: 5px solid #999;
+  opacity: 0.7;
+}
+
+.session-info h4 {
+  margin-bottom: 5px;
+}
+
+.session-details {
+  font-size: 14px;
+  color: gray;
+  margin-top: 5px;
+}
+
+.join-btn {
+  background: #4caf50;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.join-btn:hover {
+  background: #388e3c;
+}
+
+.view-recording-btn {
+  background: #555;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
   border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 16px;
-  transition: 0.2s;
 }
 
-.popup-buttons button:first-child {
-  background: #6b7280;
-  color: white;
-}
-
-.popup-buttons button:first-child:hover {
-  background: #4b5563;
-}
-
-.popup-buttons button:last-child {
-  background: #6366f1;
-  color: white;
-}
-
-.popup-buttons button:last-child:hover {
-  background: #4f46e5;
-}
-
-@keyframes popup {
-  from {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .session-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-  }
-
-  .session-actions {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .header {
-    flex-direction: column;
-    gap: 15px;
-    align-items: flex-start;
-  }
-
-  .popup-content {
-    width: 95%;
-    padding: 20px;
-  }
+.no-sessions {
+  color: gray;
 }

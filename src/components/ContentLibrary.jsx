@@ -5,7 +5,8 @@ import {
   FaPlus,
   FaPlay,
   FaEye,
-  FaTimes
+  FaTimes,
+  FaFilePdf
 } from "react-icons/fa";
 import "./contentlibrary.css";
 
@@ -18,7 +19,7 @@ export default function ContentLibrary() {
   const [videoForm, setVideoForm] = useState({
     title: "",
     description: "",
-    category: "",
+    contentType: "video",
     file: null
   });
 
@@ -44,7 +45,12 @@ export default function ContentLibrary() {
     const { name, value, files } = e.target;
 
     if (name === "file") {
-      setVideoForm({ ...videoForm, file: files[0] });
+      const file = files[0];
+      let contentType = "video";
+      if (file && file.type === "application/pdf") {
+        contentType = "pdf";
+      }
+      setVideoForm({ ...videoForm, file, contentType });
     } else {
       setVideoForm({ ...videoForm, [name]: value });
     }
@@ -59,7 +65,18 @@ export default function ContentLibrary() {
 
     formData.append("title", videoForm.title);
     formData.append("description", videoForm.description);
+    formData.append("contentType", videoForm.contentType);
     formData.append("video", videoForm.file);
+
+    if (!videoForm.file) {
+      alert("Please select a video or PDF file.");
+      return;
+    }
+
+    if (!["video", "pdf"].includes(videoForm.contentType)) {
+      alert("Only video and PDF are supported.");
+      return;
+    }
 
     try {
 
@@ -75,7 +92,7 @@ export default function ContentLibrary() {
       setVideoForm({
         title: "",
         description: "",
-        category: "",
+        contentType: "video",
         file: null
       });
 
@@ -102,41 +119,49 @@ export default function ContentLibrary() {
         className="add-btn"
         onClick={() => setShowVideoPopup(true)}
       >
-        <FaPlus /> Add Video
+        <FaPlus /> Add Content
       </button>
 
       <div className="content-grid">
 
-        {videos.map((video) => (
+        {videos.map((video) => {
+          const isPdf = video.contentType === "pdf" || (video.videoUrl && video.videoUrl.toLowerCase().endsWith(".pdf"));
 
-          <div
-            key={video._id}
-            className="content-card"
-            onClick={() => setSelectedVideo(video)}
-          >
-
-            <div className="thumbnail">
-
-              <video width="100%" height="200" preload="metadata">
-
-                <source
-                  src={`http://localhost:5000/${video.videoUrl}`}
-                  type="video/mp4"
-                />
-
-              </video>
-
-              <div className="play-overlay">
-                <FaPlay />
-              </div>
-
+          return (
+            <div
+              key={video._id}
+              className="content-card"
+              onClick={() => setSelectedVideo(video)}
+            >
+              {isPdf ? (
+                <div className="pdf-card">
+                  <FaFilePdf className="pdf-icon" />
+                  <div className="card-content">
+                    <h3>{video.title}</h3>
+                    <div className="card-meta">
+                      <span>PDF</span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="video-card">
+                  <div className="thumbnail">
+                    <video width="100%" height="200" preload="metadata">
+                      <source
+                        src={`http://localhost:5000/${video.videoUrl}`}
+                        type="video/mp4"
+                      />
+                    </video>
+                    <div className="play-overlay">
+                      <FaPlay />
+                    </div>
+                  </div>
+                  <h3>{video.title}</h3>
+                </div>
+              )}
             </div>
-
-            <h3>{video.title}</h3>
-
-          </div>
-
-        ))}
+          );
+        })}
 
       </div>
 
@@ -153,14 +178,30 @@ export default function ContentLibrary() {
               <FaTimes />
             </button>
 
-            <video width="100%" controls autoPlay>
-
-              <source
-                src={`http://localhost:5000/${selectedVideo.videoUrl}`}
-                type="video/mp4"
-              />
-
-            </video>
+            {selectedVideo.contentType === "pdf" || (selectedVideo.videoUrl && selectedVideo.videoUrl.toLowerCase().endsWith(".pdf")) ? (
+              <div>
+                <object
+                  data={`http://localhost:5000/${selectedVideo.videoUrl}`}
+                  type="application/pdf"
+                  width="100%"
+                  height="500"
+                >
+                  <p>
+                    Your browser does not support PDF viewing. 
+                    <a href={`http://localhost:5000/${selectedVideo.videoUrl}`} target="_blank" rel="noopener noreferrer">
+                      Open PDF
+                    </a>
+                  </p>
+                </object>
+              </div>
+            ) : (
+              <video width="100%" controls autoPlay>
+                <source
+                  src={`http://localhost:5000/${selectedVideo.videoUrl}`}
+                  type="video/mp4"
+                />
+              </video>
+            )}
 
             <h3>{selectedVideo.title}</h3>
             <p>{selectedVideo.description}</p>
@@ -177,14 +218,14 @@ export default function ContentLibrary() {
 
           <div className="popup-content">
 
-            <h2>Upload Video</h2>
+            <h2>Upload Content (Video or PDF)</h2>
 
             <form onSubmit={handleVideoSubmit}>
 
               <input
                 type="text"
                 name="title"
-                placeholder="Video Title"
+                placeholder="Title"
                 value={videoForm.title}
                 onChange={handleVideoFormChange}
                 required
@@ -200,13 +241,13 @@ export default function ContentLibrary() {
               <input
                 type="file"
                 name="file"
-                accept="video/*"
+                accept="video/*,application/pdf"
                 onChange={handleVideoFormChange}
                 required
               />
 
               <button type="submit">
-                Upload Video
+                Upload Content
               </button>
 
             </form>
