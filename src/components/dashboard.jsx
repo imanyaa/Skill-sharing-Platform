@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect } from "react";
 import "./dashboard.css";
-import heroImg from "../assets/2.png";
+import heroImg from "../assets/skill sharing web.png";
 import {
   FaHome,
   FaUser,
@@ -8,8 +8,7 @@ import {
   FaVideo,
   FaUsers,
   FaCertificate,
-  FaSearch,
-  FaPlay
+  FaSearch
 } from "react-icons/fa";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
 import { signOut, onAuthStateChanged } from "firebase/auth";
@@ -31,11 +30,13 @@ export default function Dashboard() {
   const location = useLocation();
 
   const [username, setUsername] = useState("");
-  const [progress] = useState(72);
-  const [streak] = useState(12);
+  const [progress, setProgress] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [showFirstTimeSetup, setShowFirstTimeSetup] = useState(false);
 
   const [videos, setVideos] = useState([]);
+  const [filteredVideos, setFilteredVideos] = useState([]);
+  const [search, setSearch] = useState("");
   const [selectedVideo, setSelectedVideo] = useState(null);
 
   useEffect(() => {
@@ -53,13 +54,26 @@ export default function Dashboard() {
       try {
         const res = await fetch("http://localhost:5000/api/videos");
         const data = await res.json();
+
         setVideos(data);
+        setFilteredVideos(data);
+
+        setProgress(Math.min(100, data.length * 10));
+        setStreak(data.length);
+
       } catch (err) {
         console.error(err);
       }
     };
     fetchVideos();
   }, []);
+
+  useEffect(() => {
+    const filtered = videos.filter((v) =>
+      v.title.toLowerCase().includes(search.toLowerCase())
+    );
+    setFilteredVideos(filtered);
+  }, [search, videos]);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -100,22 +114,46 @@ export default function Dashboard() {
 
         {isDashboardHome && (
           <div className="topbar">
-            <div className="search-box">
+            <div
+              className="search-box"
+              style={{
+                width: "100%",
+                maxWidth: "500px",
+                margin: "auto"
+              }}
+            >
               <FaSearch />
-              <input type="text" placeholder="Search videos, courses..." />
+              <input
+                type="text"
+                placeholder="Search videos, courses..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
             </div>
           </div>
         )}
 
-        {/* HERO */}
+        {/* ✅ IMPROVED HERO */}
         {isDashboardHome && (
           <div className="hero" style={{ backgroundImage: `url(${heroImg})` }}>
-            <div className="hero-overlay"></div>
+            
+            <div className="hero-left">
+              <h2 className="brand">SkillHub</h2>
 
-            <div className="hero-content">
-              <h1>Welcome back, {username || "Learner"}</h1>
-              <p>🔥 {streak} days • {progress}% progress</p>
+              <h1>
+                Learn, Share & Grow 
+              </h1>
+
+              <p>
+                Welcome back, {username || "Learner"} 👋
+              </p>
+
+              <div className="hero-stats">
+                <span>🔥 {streak} day streak</span>
+                <span>📈 {progress}% progress</span>
+              </div>
             </div>
+
           </div>
         )}
 
@@ -127,25 +165,24 @@ export default function Dashboard() {
             <h2>Recommended videos</h2>
 
             <div className="video-grid">
-              {videos.length > 0 ? (
-                videos.map((video) => (
+              {filteredVideos.length > 0 ? (
+                filteredVideos.map((video) => (
                   <div
                     key={video._id}
                     className="video-card"
                     onClick={() => setSelectedVideo(video)}
                   >
                     <div className="video-thumb">
-                      <img
-                        src={`http://localhost:5000/${video.thumbnail}`}
-                        alt="thumb"
-                        onError={(e) =>
-                          (e.target.src =
-                            "https://via.placeholder.com/300x180")
-                        }
+                      <video
+                        src={video.videoUrl}
+                        muted
+                        preload="metadata"
+                        onMouseOver={e => e.target.play()}
+                        onMouseOut={e => {
+                          e.target.pause();
+                          e.target.currentTime = 0;
+                        }}
                       />
-                      <div className="play-btn">
-                        <FaPlay />
-                      </div>
                     </div>
 
                     <div className="video-info">
@@ -154,30 +191,55 @@ export default function Dashboard() {
                   </div>
                 ))
               ) : (
-                <p>No videos available</p>
+                <p>No videos found</p>
               )}
             </div>
           </section>
         )}
 
-        {/* VIDEO MODAL */}
+        {/* VIDEO PLAYER */}
         {selectedVideo && (
           <div
-            className="video-modal"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "100%",
+              height: "100%",
+              background: "#0f0f0f",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              zIndex: 9999
+            }}
             onClick={() => setSelectedVideo(null)}
           >
             <div
-              className="video-modal-content"
+              style={{
+                width: "80%",
+                maxWidth: "900px"
+              }}
               onClick={(e) => e.stopPropagation()}
             >
               <video
-                src={`http://localhost:5000/${selectedVideo.videoUrl}`}
+                src={selectedVideo.videoUrl}
                 controls
                 autoPlay
+                style={{
+                  width: "100%",
+                  borderRadius: "10px",
+                  background: "black"
+                }}
               />
+
+              <div style={{ color: "white", marginTop: "10px" }}>
+                <h3>{selectedVideo.title}</h3>
+                <p>{selectedVideo.description}</p>
+              </div>
             </div>
           </div>
         )}
+
       </div>
 
       {showFirstTimeSetup && (

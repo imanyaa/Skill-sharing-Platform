@@ -400,3 +400,65 @@
     flex-direction: column;
   }
 }
+/* GRID */
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+/* CARD */
+.content-card {
+  cursor: pointer;
+}
+
+/* VIDEO CARD */
+.video-card h3 {
+  font-size: 15px;
+  margin-top: 8px;
+}
+
+/* THUMBNAIL (IMPORTANT) */
+.thumbnail {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: black;
+}
+
+/* ✅ THIS CREATES AUTO THUMBNAIL */
+.thumbnail video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* PLAY BUTTON */
+.play-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0,0,0,0.6);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  opacity: 0;
+  transition: 0.3s;
+}
+
+.thumbnail:hover .play-overlay {
+  opacity: 1;
+}
+
+/* MAIN VIDEO */
+.main-video {
+  width: 100%;
+  border-radius: 10px;
+}

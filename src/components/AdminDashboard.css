@@ -1,14 +1,35 @@
+/* =========================
+   GLOBAL RESET
+========================= */
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: "Segoe UI", sans-serif;
-  background: #f6f5ff;
+  background: #f6f5ff !important;
 }
 
+/* =========================
+   LAYOUT FIX (IMPORTANT 🔥)
+========================= */
 .dashboard {
   display: flex;
+  background: #f6f5ff !important;
+  min-height: 100vh;
 }
 
-/* SIDEBAR */
+/* FORCE REMOVE DARK BACKGROUND */
+.main {
+  flex: 1;
+  padding: 25px;
+  background: #f8f9fc !important; /* ✅ MAIN FIX */
+}
+
+/* =========================
+   SIDEBAR
+========================= */
 .sidebar {
   width: 240px;
   background: white;
@@ -40,13 +61,9 @@ body {
   color: white;
 }
 
-/* MAIN */
-.main {
-  flex: 1;
-  padding: 25px;
-}
-
-/* HERO */
+/* =========================
+   HERO
+========================= */
 .hero {
   background: linear-gradient(135deg, #6d28d9, #8b5cf6);
   color: white;
@@ -55,210 +72,9 @@ body {
   margin-bottom: 20px;
 }
 
-/* GRID (FIXED SPACING ✅) */
-.video-grid, .course-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 25px;
-  margin-top: 20px;
-}
-
-/* CARDS */
-.video-card, .course-card {
-  background: white;
-  border-radius: 14px;
-  padding: 12px;
-  box-shadow: 0 6px 15px rgba(0,0,0,0.06);
-  position: relative;
-}
-
-/* VIDEO */
-.video-card video {
-  width: 100%;
-  height: 150px;
-  border-radius: 10px;
-}
-
-/* DELETE ICON */
-.delete-icon {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  cursor: pointer;
-  color: #6d28d9;
-}
-
-/* USERS */
-.list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 220px);
-  gap: 20px;
-}
-
-.user-item {
-  background: white;
-  padding: 18px;
-  border-radius: 14px;
-  text-align: center;
-  cursor: pointer;
-}
-
-.user-item::before {
-  content: attr(data-initial);
-  display: block;
-  width: 60px;
-  height: 60px;
-  margin: auto;
-  margin-bottom: 10px;
-  background: #6d28d9;
-  color: white;
-  border-radius: 50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size: 20px;
-}
-
-/* HEADER */
-.header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-
-.header button {
-  background:#6d28d9;
-  color:white;
-  border:none;
-  padding:10px;
-  border-radius:10px;
-  cursor:pointer;
-}
-
-/* MODAL */
-.overlay {
-  position: fixed;
-  width:100%;
-  height:100%;
-  background: rgba(0,0,0,0.5);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-}
-
-.modal {
-  background:white;
-  padding:25px;
-  border-radius:16px;
-  width:320px;
-  text-align:center;
-}
-
-.actions {
-  display:flex;
-  gap:10px;
-  margin-top: 10px;
-}
-
-.actions button {
-  flex:1;
-  background:#6d28d9;
-  color:white;
-  border:none;
-  padding:10px;
-  border-radius:8px;
-}
-/* COURSE IMAGE THUMBNAIL */
-.course-thumb {
-  width: 100%;
-  height: 140px;
-  object-fit: cover;
-  border-radius: 10px;
-  margin-bottom: 10px;
-}
-.course-thumb {
-  width: 100%;
-  height: 140px;
-  object-fit: cover;
-  border-radius: 10px;
-  margin-bottom: 10px;
-}
-
-.course-preview {
-  width: 100%;
-  height: 150px;
-  margin-top: 10px;
-  border-radius: 10px;
-}
-.course-thumb {
-  width: 100%;
-  height: 140px;
-  object-fit: cover;
-  border-radius: 10px;
-}
-
-.video-player video {
-  width: 100%;
-  border-radius: 10px;
-}
-body {
-  margin: 0;
-  font-family: "Segoe UI", sans-serif;
-  background: #f6f5ff;
-}
-
-.dashboard {
-  display: flex;
-}
-
-/* SIDEBAR */
-.sidebar {
-  width: 240px;
-  background: white;
-  border-right: 1px solid #eee;
-  padding: 20px;
-}
-
-.sidebar h2 {
-  color: #6d28d9;
-  margin-bottom: 30px;
-}
-
-.sidebar div {
-  padding: 12px;
-  margin-bottom: 10px;
-  border-radius: 10px;
-  cursor: pointer;
-  display: flex;
-  gap: 10px;
-  color: #444;
-}
-
-.sidebar div:hover {
-  background: #f3f0ff;
-}
-
-.sidebar .active {
-  background: #6d28d9;
-  color: white;
-}
-
-/* MAIN */
-.main {
-  flex: 1;
-  padding: 25px;
-}
-
-/* HERO */
-.hero {
-  background: linear-gradient(135deg, #6d28d9, #8b5cf6);
-  color: white;
-  padding: 25px;
-  border-radius: 15px;
-  margin-bottom: 20px;
-}
-
-/* GRID */
+/* =========================
+   GRID
+========================= */
 .video-grid,
 .course-grid {
   display: grid;
@@ -267,17 +83,22 @@ body {
   margin-top: 20px;
 }
 
-/* CARDS */
+/* =========================
+   CARDS
+========================= */
 .video-card,
 .course-card {
-  background: white;
+  background: white !important;
   border-radius: 14px;
   padding: 12px;
   box-shadow: 0 6px 15px rgba(0,0,0,0.06);
   position: relative;
+  cursor: pointer;
 }
 
-/* VIDEO (IMPORTANT FIX) */
+/* =========================
+   VIDEO THUMBNAIL FIX
+========================= */
 .video-card video,
 .course-card video {
   width: 100%;
@@ -287,7 +108,9 @@ body {
   background: black;
 }
 
-/* TEXT */
+/* =========================
+   TEXT
+========================= */
 .video-card p,
 .course-card p {
   margin-top: 8px;
@@ -299,7 +122,9 @@ body {
   margin: 8px 0 4px;
 }
 
-/* DELETE ICON */
+/* =========================
+   DELETE ICON
+========================= */
 .video-card svg,
 .course-card svg {
   position: absolute;
@@ -309,7 +134,9 @@ body {
   color: #6d28d9;
 }
 
-/* USERS */
+/* =========================
+   USERS
+========================= */
 .list {
   display: grid;
   grid-template-columns: repeat(auto-fill, 220px);
@@ -317,7 +144,7 @@ body {
 }
 
 .user-item {
-  background: white;
+  background: white !important;
   padding: 18px;
   border-radius: 14px;
   text-align: center;
@@ -328,7 +155,9 @@ body {
   background: #f3f0ff;
 }
 
-/* HEADER */
+/* =========================
+   HEADER
+========================= */
 .header {
   display:flex;
   justify-content:space-between;
@@ -344,7 +173,9 @@ body {
   cursor:pointer;
 }
 
-/* MODAL */
+/* =========================
+   MODAL
+========================= */
 .overlay {
   position: fixed;
   width:100%;
@@ -353,14 +184,20 @@ body {
   display:flex;
   justify-content:center;
   align-items:center;
+  z-index: 999;
 }
 
 .modal {
-  background:white;
-  padding:25px;
-  border-radius:16px;
-  width:320px;
-  text-align:center;
+  background:white !important;
+  padding:20px;
+  border-radius:12px;
+  width:300px;
+}
+
+.modal.large {
+  width: 700px;
+  max-height: 80vh;
+  overflow-y: auto;
 }
 
 .modal input,
@@ -382,11 +219,12 @@ body {
   border-radius:8px;
 }
 
-/* ACTION BUTTONS */
+/* =========================
+   ACTION BUTTONS
+========================= */
 .actions {
   display:flex;
   gap:10px;
-  margin-top: 10px;
 }
 
 .actions button {
@@ -397,163 +235,14 @@ body {
   padding:10px;
   border-radius:8px;
 }
-body {
-  margin: 0;
-  font-family: "Segoe UI", sans-serif;
-  background: #f6f5ff;
-}
 
-.dashboard {
-  display: flex;
-}
-
-/* SIDEBAR */
-.sidebar {
-  width: 240px;
-  background: white;
-  padding: 20px;
-}
-
-.sidebar h2 {
-  color: #6d28d9;
-}
-
-.sidebar div {
-  padding: 12px;
-  margin: 10px 0;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.sidebar .active {
-  background: #6d28d9;
-  color: white;
-}
-
-/* MAIN */
-.main {
-  flex: 1;
-  padding: 25px;
-}
-
-.hero {
-  background: linear-gradient(135deg,#6d28d9,#8b5cf6);
-  color: white;
-  padding: 20px;
-  border-radius: 15px;
-}
-
-/* GRID */
-.video-grid,
-.course-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill,minmax(250px,1fr));
-  gap: 20px;
-}
-
-/* CARD */
-.video-card,
-.course-card {
-  background: white;
-  padding: 10px;
-  border-radius: 12px;
-  position: relative;
-  cursor: pointer;
-}
-
-/* VIDEO FIX THUMBNAIL */
-video {
-  width: 100%;
-  height: 150px;
-  object-fit: cover;
-  border-radius: 10px;
-  background: black;
-}
-
-/* USERS */
-.list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill,200px);
-  gap: 20px;
-}
-
-.user-item {
-  background: white;
-  padding: 15px;
-  text-align: center;
-  border-radius: 12px;
-}
-
-.avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  color: white;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  margin:auto;
-  font-size: 20px;
-}
-
-/* MODAL */
-.overlay {
-  position: fixed;
-  width:100%;
-  height:100%;
-  background: rgba(0,0,0,0.5);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-}
-
-.modal {
-  background:white;
-  padding:20px;
-  border-radius:12px;
-  width:300px;
-}
-
-.modal.large {
-  width:700px;
-}
-
-.actions {
-  display:flex;
-  gap:10px;
-}
-
-button {
-  background:#6d28d9;
-  color:white;
-  border:none;
-  padding:10px;
-  border-radius:8px;
-  cursor:pointer;
-}
-/* AVATAR */
-.avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:white;
-  font-weight:bold;
-  margin-bottom:10px;
-  font-size:20px;
-}
-
-/* COURSE MODAL */
-.modal.large {
-  width: 600px;
-  max-height: 80vh;
-  overflow-y: auto;
-}
-
-.modal.large video {
-  width: 100%;
-  margin-top: 10px;
-  border-radius: 10px;
+/* =========================
+   FORCE REMOVE ANY DARK BG
+========================= */
+body,
+.dashboard,
+.main,
+.course-grid,
+.video-grid {
+  background-color: #f8f9fc !important;
 }

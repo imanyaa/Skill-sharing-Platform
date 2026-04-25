@@ -2,15 +2,19 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
-import path from "path"; // ✅ REQUIRED
+import path from "path";
+import { fileURLToPath } from "url"; // ✅ REQUIRED
 
 import profileRoutes from "./routes/profileRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import videoRoutes from "./routes/videoRoutes.js";
 import groupRoutes from "./routes/groupRoutes.js";
-import premiumRoutes from "./routes/premiumRoutes.js"; // ✅ Premium
-import liveSessionRoutes from "./routes/liveSessionRoutes.js"; // ✅ Live Sessions
-import courseRoutes from "./routes/courseRoutes.js"; // ✅ NEW (Courses)
+import premiumRoutes from "./routes/premiumRoutes.js";
+import liveSessionRoutes from "./routes/liveSessionRoutes.js";
+import courseRoutes from "./routes/courseRoutes.js";
+
+// ✅ NEW (Progress tracking)
+import progressRoutes from "./routes/progressRoutes.js";
 
 import User from "./models/profile.js";
 
@@ -19,17 +23,23 @@ dotenv.config();
 const app = express();
 
 /* =========================
+   FIX __dirname (ES MODULE)
+========================= */
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+/* =========================
    Middlewares
 ========================= */
 
-// ✅ Allow frontend (important for fetch)
+// ✅ Allow frontend
 app.use(cors());
 
-// ✅ Parse JSON body (VERY IMPORTANT for saving data)
+// ✅ Parse JSON
 app.use(express.json());
 
-// ✅ Serve uploaded files
-app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+// ✅ SERVE UPLOADS
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 /* =========================
    API Routes
@@ -39,28 +49,30 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/videos", videoRoutes);
 app.use("/api/groups", groupRoutes);
-
-// ✅ PREMIUM ROUTE
 app.use("/api/premium", premiumRoutes);
-
-// ✅ LIVE SESSIONS ROUTE
 app.use("/api/live-sessions", liveSessionRoutes);
-
-// ✅ COURSES ROUTE (NEW 🔥)
 app.use("/api/courses", courseRoutes);
+
+// ✅ NEW PROGRESS ROUTE (🔥 IMPORTANT)
+app.use("/api/progress", progressRoutes);
 
 /* =========================
    Test Route
 ========================= */
-
 app.get("/", (req, res) => {
   res.send("API is running...");
 });
 
 /* =========================
-   Admin Users Count Route
+   DEBUG VIDEO TEST
 ========================= */
+app.get("/test-video", (req, res) => {
+  res.sendFile(path.join(__dirname, "uploads", "test.mp4"));
+});
 
+/* =========================
+   Admin Users Count
+========================= */
 app.get("/api/admin/users-count", async (req, res) => {
   try {
     const totalUsers = await User.countDocuments();
@@ -76,7 +88,6 @@ app.get("/api/admin/users-count", async (req, res) => {
 /* =========================
    MongoDB Connection
 ========================= */
-
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
@@ -91,7 +102,6 @@ mongoose
 /* =========================
    Server Start
 ========================= */
-
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {

@@ -1,44 +1,124 @@
+/* =========================
+   PAGE
+========================= */
 .courses-container {
-  padding: 20px;
-  background: #0f172a;
+  padding: 25px;
+  background: #f8f9fc;
   min-height: 100vh;
-  color: white;
 }
 
+/* =========================
+   GRID
+========================= */
 .courses-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 25px;
 }
 
+/* =========================
+   CARD
+========================= */
 .course-card {
-  background: #1e293b;
-  border-radius: 10px;
-  padding: 10px;
-  transition: 0.3s;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+  cursor: pointer;
+  transition: 0.25s ease;
 }
 
 .course-card:hover {
-  transform: scale(1.05);
+  transform: translateY(-5px);
 }
 
+/* =========================
+   VIDEO THUMBNAIL
+========================= */
 .course-video {
   width: 100%;
-  height: 150px;
-  border-radius: 8px;
+  height: 160px;
+  border-radius: 10px;
   object-fit: cover;
+  background: black;
 }
 
+/* =========================
+   TEXT
+========================= */
 .course-card h3 {
   margin: 10px 0 5px;
+  font-size: 16px;
+  color: #222;
 }
 
 .course-card p {
   font-size: 13px;
-  color: #94a3b8;
+  color: #666;
 }
 
 .course-card span {
   font-size: 12px;
-  color: #38bdf8;
+  color: #6d28d9;
+}
+
+/* =========================
+   MODAL
+========================= */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index: 999;
+}
+
+.modal {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 700px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal h2 {
+  margin-bottom: 15px;
+}
+
+/* =========================
+   VIDEO LIST
+========================= */
+.video-list {
+  display: grid;
+  gap: 15px;
+}
+
+.video-item video {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.video-item p {
+  margin-top: 5px;
+  font-size: 14px;
+}
+
+/* =========================
+   BUTTON
+========================= */
+.modal button {
+  margin-top: 15px;
+  width: 100%;
+  background: #6d28d9;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
 }
