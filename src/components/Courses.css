@@ -1,124 +1,513 @@
-/* =========================
-   PAGE
-========================= */
-.courses-container {
-  padding: 25px;
-  background: #f8f9fc;
+/* ================= PAGE ================= */
+
+.courses-page {
+  padding: 30px;
   min-height: 100vh;
+  background: #f5f7fb;
 }
 
-/* =========================
-   GRID
-========================= */
+/* ================= LOADING ================= */
+
+.courses-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 70vh;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* ================= COURSE GRID ================= */
+
 .courses-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 25px;
 }
 
-/* =========================
-   CARD
-========================= */
+/* ================= COURSE CARD ================= */
+
 .course-card {
-  background: #ffffff;
-  border-radius: 14px;
-  padding: 12px;
-  box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
   cursor: pointer;
-  transition: 0.25s ease;
+  transition: 0.3s;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.06);
 }
 
 .course-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-6px);
 }
 
-/* =========================
-   VIDEO THUMBNAIL
-========================= */
-.course-video {
+/* ================= THUMBNAIL ================= */
+
+.course-thumbnail {
+  position: relative;
   width: 100%;
-  height: 160px;
-  border-radius: 10px;
+  height: 220px;
+  overflow: hidden;
+}
+
+.course-thumbnail video,
+.course-thumbnail img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+}
+
+/* ================= PLAY ICON ================= */
+
+.play-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  width: 65px;
+  height: 65px;
+
+  border-radius: 50%;
+
+  background: rgba(0,0,0,0.6);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  color: white;
+  font-size: 22px;
+}
+
+/* ================= CONTENT ================= */
+
+.course-content {
+  padding: 20px;
+}
+
+.course-content h2 {
+  font-size: 20px;
+  margin-bottom: 10px;
+  color: #111827;
+}
+
+.course-content p {
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ================= FOOTER ================= */
+
+.course-footer {
+  margin-top: 20px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.course-footer span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  font-size: 13px;
+  color: #6c63ff;
+  font-weight: 600;
+}
+
+/* ================= PLAYER PAGE ================= */
+
+.course-player-page {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 25px;
+}
+
+/* ================= LEFT SIDE ================= */
+
+.player-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ================= VIDEO ================= */
+
+.video-wrapper {
+  background: black;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.main-course-video {
+  width: 100%;
+  height: 520px;
   background: black;
 }
 
-/* =========================
-   TEXT
-========================= */
-.course-card h3 {
-  margin: 10px 0 5px;
-  font-size: 16px;
-  color: #222;
-}
+/* ================= VIDEO DETAILS ================= */
 
-.course-card p {
-  font-size: 13px;
-  color: #666;
-}
-
-.course-card span {
-  font-size: 12px;
-  color: #6d28d9;
-}
-
-/* =========================
-   MODAL
-========================= */
-.overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.5);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  z-index: 999;
-}
-
-.modal {
+.video-details-card {
   background: white;
   padding: 20px;
+  border-radius: 18px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.video-meta {
+  display: flex;
+  gap: 20px;
+}
+
+.video-meta span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #555;
+  font-weight: 500;
+}
+
+/* ================= COMPLETE BUTTON ================= */
+
+.complete-btn {
+  border: none;
+  background: linear-gradient(
+    135deg,
+    #6c63ff,
+    #7c4dff
+  );
+
+  color: white;
+
+  padding: 12px 20px;
+
   border-radius: 12px;
-  width: 700px;
-  max-height: 80vh;
-  overflow-y: auto;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  font-weight: 600;
 }
 
-.modal h2 {
-  margin-bottom: 15px;
+.complete-btn:hover {
+  opacity: 0.9;
 }
 
-/* =========================
-   VIDEO LIST
-========================= */
+/* ================= RIGHT SIDE ================= */
+
+.player-right {
+  background: white;
+  border-radius: 20px;
+  padding: 22px;
+  height: fit-content;
+
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+/* ================= SIDEBAR TOP ================= */
+
+.sidebar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sidebar-top h3 {
+  font-size: 22px;
+}
+
+.complete-text {
+  color: #6c63ff;
+  font-weight: 700;
+}
+
+/* ================= PROGRESS ================= */
+
+.progress-bar {
+  width: 100%;
+  height: 10px;
+
+  background: #e5e7eb;
+
+  border-radius: 20px;
+
+  overflow: hidden;
+
+  margin-top: 18px;
+  margin-bottom: 20px;
+}
+
+.progress-fill {
+  height: 100%;
+
+  background: linear-gradient(
+    135deg,
+    #6c63ff,
+    #7c4dff
+  );
+
+  border-radius: 20px;
+}
+
+/* ================= VIDEO LIST ================= */
+
 .video-list {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 15px;
 }
 
-.video-item video {
-  width: 100%;
-  border-radius: 10px;
-}
+/* ================= VIDEO ITEM ================= */
 
-.video-item p {
-  margin-top: 5px;
-  font-size: 14px;
-}
+.video-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 
-/* =========================
-   BUTTON
-========================= */
-.modal button {
-  margin-top: 15px;
-  width: 100%;
-  background: #6d28d9;
-  color: white;
-  border: none;
-  padding: 10px;
-  border-radius: 8px;
+  padding: 14px;
+
+  border-radius: 14px;
+
   cursor: pointer;
+
+  transition: 0.3s;
+
+  border: 1px solid #eee;
+}
+
+.video-item:hover {
+  background: #f5f7ff;
+}
+
+.active-video {
+  background: #eef2ff;
+  border: 1px solid #6c63ff;
+}
+
+/* ================= VIDEO LEFT ================= */
+
+.video-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ================= SMALL THUMB ================= */
+
+.small-thumb {
+  width: 45px;
+  height: 45px;
+
+  border-radius: 12px;
+
+  background: linear-gradient(
+    135deg,
+    #6c63ff,
+    #7c4dff
+  );
+
+  color: white;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.video-left h4 {
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.video-left p {
+  font-size: 12px;
+  color: #777;
+}
+
+/* ================= COMPLETE ICON ================= */
+
+.completed-icon {
+  color: #22c55e;
+  font-size: 20px;
+}
+
+/* ================= FEEDBACK SECTION ================= */
+
+.feedback-section {
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.feedback-section h3 {
+  font-size: 24px;
+  margin-bottom: 18px;
+}
+
+/* ================= STARS ================= */
+
+.feedback-stars {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.feedback-stars span {
+  cursor: pointer;
+  font-size: 24px;
+  color: #facc15;
+  transition: 0.3s;
+}
+
+.feedback-stars span:hover {
+  transform: scale(1.2);
+}
+
+/* ================= TEXTAREA ================= */
+
+.feedback-section textarea {
+  width: 100%;
+  min-height: 130px;
+
+  border: 1px solid #ddd;
+
+  border-radius: 14px;
+
+  padding: 15px;
+
+  resize: none;
+
+  outline: none;
+
+  font-family: inherit;
+  font-size: 15px;
+
+  margin-bottom: 18px;
+}
+
+/* ================= FEEDBACK BUTTON ================= */
+
+.feedback-btn {
+  border: none;
+
+  background: linear-gradient(
+    135deg,
+    #6c63ff,
+    #7c4dff
+  );
+
+  color: white;
+
+  padding: 12px 22px;
+
+  border-radius: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 25px;
+}
+
+.feedback-btn:hover {
+  opacity: 0.9;
+}
+
+/* ================= FEEDBACK LIST ================= */
+
+.feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* ================= FEEDBACK CARD ================= */
+
+.feedback-card {
+  border: 1px solid #eee;
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.feedback-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-bottom: 10px;
+}
+
+.feedback-rating {
+  display: flex;
+  gap: 4px;
+  color: #facc15;
+}
+
+.feedback-card p {
+  color: #555;
+  line-height: 1.6;
+}
+
+.no-feedback {
+  color: #888;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1100px) {
+
+  .course-player-page {
+    grid-template-columns: 1fr;
+  }
+
+  .main-course-video {
+    height: 420px;
+  }
+
+}
+
+@media (max-width: 900px) {
+
+  .courses-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+@media (max-width: 650px) {
+
+  .courses-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .courses-page {
+    padding: 15px;
+  }
+
+  .main-course-video {
+    height: 250px;
+  }
+
+  .video-details-card {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+
 }
