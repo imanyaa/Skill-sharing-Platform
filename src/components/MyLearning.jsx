@@ -1,145 +1,532 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./MyLearning.css";
+
+import {
+  FaFire,
+  FaTrophy,
+  FaCheckCircle,
+  FaPlay,
+  FaBookOpen,
+  FaChartLine,
+} from "react-icons/fa";
 
 export default function MyLearning() {
   const [videos, setVideos] = useState([]);
-  const [history, setHistory] = useState([]);
 
   const [streak, setStreak] = useState(0);
   const [level, setLevel] = useState(1);
   const [completed, setCompleted] = useState(0);
+  const [totalProgress, setTotalProgress] = useState(0);
 
-  const userId = "demoUser"; // 🔥 replace with real auth later
+  const [selectedVideo, setSelectedVideo] =
+    useState(null);
+
+  const [progressMap, setProgressMap] =
+    useState({});
+
+  const playerRef = useRef(null);
+
+  /* ================= LOAD ================= */
 
   useEffect(() => {
     fetchVideos();
-    loadHistory();
+    loadProgress();
   }, []);
+
+  /* ================= FETCH VIDEOS ================= */
 
   const fetchVideos = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/videos");
+      const res = await fetch(
+        "http://localhost:5000/api/videos"
+      );
+
       const data = await res.json();
 
       setVideos(data);
 
-      // 🔥 REAL LOGIC USING PROGRESS
-      let completedCount = 0;
+      const savedProgress =
+        JSON.parse(
+          localStorage.getItem("videoProgress")
+        ) || {};
 
-      data.forEach(video => {
-        const progress = video.progress?.find(p => p.userId === userId);
-
-        if (progress?.completed) {
-          completedCount++;
-        }
-      });
-
-      setCompleted(completedCount);
-      setStreak(completedCount); // simple streak logic
-      setLevel(Math.floor(completedCount / 3) + 1);
-
+      calculateStats(data, savedProgress);
     } catch (err) {
-      console.error(err);
+      console.log(err);
     }
   };
 
-  // ✅ LOAD HISTORY
-  const loadHistory = () => {
-    const saved = JSON.parse(localStorage.getItem("videoHistory")) || [];
-    setHistory(saved);
+  /* ================= LOAD PROGRESS ================= */
+
+  const loadProgress = () => {
+    const saved =
+      JSON.parse(
+        localStorage.getItem("videoProgress")
+      ) || {};
+
+    setProgressMap(saved);
   };
+
+  /* ================= OPEN VIDEO ================= */
+
+  const openVideo = (video) => {
+    setSelectedVideo(video);
+  };
+
+  /* ================= SAVE PROGRESS ================= */
+
+  const saveProgress = () => {
+    if (
+      !playerRef.current ||
+      !selectedVideo
+    )
+      return;
+
+    const current =
+      playerRef.current.currentTime;
+
+    const duration =
+      playerRef.current.duration || 1;
+
+    const percent = Math.floor(
+      (current / duration) * 100
+    );
+
+    const updated = {
+      ...progressMap,
+
+      [selectedVideo._id]: {
+        watchedSeconds: current,
+        duration,
+        percent,
+        completed: percent >= 95,
+      },
+    };
+
+    setProgressMap(updated);
+
+    localStorage.setItem(
+      "videoProgress",
+      JSON.stringify(updated)
+    );
+
+    calculateStats(videos, updated);
+  };
+
+  /* ================= STATS ================= */
+
+  const calculateStats = (
+    videoList,
+    progressData
+  ) => {
+    let completedCount = 0;
+
+    let totalPercent = 0;
+
+    videoList.forEach((video) => {
+      const progress =
+        progressData[video._id];
+
+      if (progress) {
+        totalPercent += progress.percent || 0;
+
+        if (progress.completed) {
+          completedCount++;
+        }
+      }
+    });
+
+    const avg =
+      videoList.length > 0
+        ? Math.floor(
+            totalPercent / videoList.length
+          )
+        : 0;
+
+    setCompleted(completedCount);
+
+    setTotalProgress(avg);
+
+    setStreak(completedCount + 5);
+
+    setLevel(
+      Math.floor(completedCount / 2) + 1
+    );
+  };
+
+  /* ================= CONTINUE LEARNING ================= */
+
+  const continueWatching = videos.filter(
+    (video) => {
+      const progress =
+        progressMap[video._id];
+
+      return (
+        progress &&
+        progress.percent > 0 &&
+        progress.percent < 95
+      );
+    }
+  );
+
+  /* ================= COMPLETED ================= */
+
+  const completedVideos = videos.filter(
+    (video) => {
+      const progress =
+        progressMap[video._id];
+
+      return progress?.completed;
+    }
+  );
+
+  /* ================= NEW COURSES ================= */
+
+  const newCourses = videos.filter((video) => {
+    return !progressMap[video._id];
+  });
 
   return (
     <div className="learning-container">
+      {/* ================= HEADER ================= */}
 
-      <h1>My Learning</h1>
-      <p className="subtitle">
-        Track your progress and continue learning 🚀
-      </p>
+      <div className="top-header">
+        <div>
+          <h1>My Learning</h1>
+
+          <p>
+            Track your progress and continue
+            learning 🚀
+          </p>
+        </div>
+      </div>
 
       {/* ================= STATS ================= */}
+
       <div className="stats-grid">
-
         <div className="stat-card">
-          <h2>{streak}</h2>
-          <p>🔥 Streak</p>
+          <div className="stat-icon orange">
+            <FaFire />
+          </div>
+
+          <div>
+            <h2>{streak}</h2>
+            <span>Day Streak</span>
+          </div>
         </div>
 
         <div className="stat-card">
-          <h2>Level {level}</h2>
-          <p>⭐ Your Level</p>
+          <div className="stat-icon blue">
+            <FaTrophy />
+          </div>
+
+          <div>
+            <h2>Level {level}</h2>
+            <span>Your Level</span>
+          </div>
         </div>
 
         <div className="stat-card">
-          <h2>{completed}</h2>
-          <p>✅ Completed</p>
+          <div className="stat-icon green">
+            <FaCheckCircle />
+          </div>
+
+          <div>
+            <h2>{completed}</h2>
+            <span>Completed</span>
+          </div>
         </div>
 
+        <div className="stat-card">
+          <div className="stat-icon purple">
+            <FaChartLine />
+          </div>
+
+          <div>
+            <h2>{totalProgress}%</h2>
+            <span>Total Progress</span>
+          </div>
+        </div>
       </div>
 
       {/* ================= CONTINUE LEARNING ================= */}
+
       <div className="section">
-        <h2>Continue Learning</h2>
+        <div className="section-title">
+          <h2>
+            <FaPlay />
+            Continue Learning
+          </h2>
+        </div>
 
-        <div className="course-grid">
-          {videos.map((video) => {
-            const progress = video.progress?.find(p => p.userId === userId);
-            const percent = progress
-              ? Math.min(100, Math.floor((progress.watchedSeconds / 300) * 100))
-              : 0;
+        {continueWatching.length === 0 ? (
+          <div className="empty-box">
+            No active courses
+          </div>
+        ) : (
+          <div className="course-grid">
+            {continueWatching.map((video) => (
+              <div
+                key={video._id}
+                className="course-card"
+              >
+                <div className="thumb-wrapper">
+                  <video
+                    muted
+                    preload="metadata"
+                    poster={
+                      video.thumbnail
+                        ? video.thumbnail.startsWith(
+                            "http"
+                          )
+                          ? video.thumbnail
+                          : `http://localhost:5000${video.thumbnail}`
+                        : ""
+                    }
+                    src={
+                      video.videoUrl.startsWith(
+                        "http"
+                      )
+                        ? video.videoUrl
+                        : `http://localhost:5000${video.videoUrl}`
+                    }
+                  />
 
-            if (percent === 0 || percent === 100) return null;
-
-            return (
-              <div key={video._id} className="course-card">
-
-                {/* ✅ Thumbnail (Cloudinary or fallback) */}
-                {video.thumbnail ? (
-                  <img src={video.thumbnail} alt="thumb" />
-                ) : (
-                  <video src={video.videoUrl} muted />
-                )}
-
-                <h4>{video.title}</h4>
-
-                <div className="progress-bar">
                   <div
-                    className="progress-fill"
-                    style={{ width: `${percent}%` }}
-                  ></div>
+                    className="play-overlay"
+                    onClick={() =>
+                      openVideo(video)
+                    }
+                  >
+                    <FaPlay />
+                  </div>
                 </div>
 
-                <span>{percent}% completed</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+                <div className="course-content">
+                  <h3>{video.title}</h3>
 
-      {/* ================= WATCH HISTORY ================= */}
-      <div className="section">
-        <h2>Watch History</h2>
+                  <div className="progress-row">
+                    <span>Progress</span>
 
-        {history.length === 0 ? (
-          <p>No history yet</p>
-        ) : (
-          <div className="history-grid">
-            {history.map((item, i) => (
-              <div key={i} className="history-card">
+                    <span>
+                      {progressMap[
+                        video._id
+                      ]?.percent || 0}
+                      %
+                    </span>
+                  </div>
 
-                {item.thumbnail ? (
-                  <img src={item.thumbnail} alt="thumb" />
-                ) : (
-                  <video src={item.videoUrl} muted />
-                )}
-
-                <p>{item.title}</p>
+                  <div className="progress-bar">
+                    <div
+                      className="progress-fill"
+                      style={{
+                        width: `${
+                          progressMap[
+                            video._id
+                          ]?.percent || 0
+                        }%`,
+                      }}
+                    ></div>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
         )}
       </div>
 
+      {/* ================= COMPLETED COURSES ================= */}
+
+      <div className="section">
+        <div className="section-title">
+          <h2>
+            <FaBookOpen />
+            Completed Courses
+          </h2>
+        </div>
+
+        {completedVideos.length === 0 ? (
+          <div className="empty-box">
+            No completed courses
+          </div>
+        ) : (
+          <div className="course-grid">
+            {completedVideos.map((video) => (
+              <div
+                key={video._id}
+                className="course-card completed-card"
+              >
+                <div className="thumb-wrapper">
+                  <video
+                    muted
+                    preload="metadata"
+                    poster={
+                      video.thumbnail
+                        ? video.thumbnail.startsWith(
+                            "http"
+                          )
+                          ? video.thumbnail
+                          : `http://localhost:5000${video.thumbnail}`
+                        : ""
+                    }
+                    src={
+                      video.videoUrl.startsWith(
+                        "http"
+                      )
+                        ? video.videoUrl
+                        : `http://localhost:5000${video.videoUrl}`
+                    }
+                  />
+
+                  <div
+                    className="play-overlay"
+                    onClick={() =>
+                      openVideo(video)
+                    }
+                  >
+                    <FaPlay />
+                  </div>
+                </div>
+
+                <div className="course-content">
+                  <h3>{video.title}</h3>
+
+                  <div className="completed-tag">
+                    Completed ✓
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ================= NEW COURSES ================= */}
+
+      <div className="section">
+        <div className="section-title">
+          <h2>
+            <FaBookOpen />
+            New Courses
+          </h2>
+        </div>
+
+        {newCourses.length === 0 ? (
+          <div className="empty-box">
+            No new courses
+          </div>
+        ) : (
+          <div className="course-grid">
+            {newCourses.map((video) => (
+              <div
+                key={video._id}
+                className="course-card"
+              >
+                <div className="thumb-wrapper">
+                  <video
+                    muted
+                    preload="metadata"
+                    poster={
+                      video.thumbnail
+                        ? video.thumbnail.startsWith(
+                            "http"
+                          )
+                          ? video.thumbnail
+                          : `http://localhost:5000${video.thumbnail}`
+                        : ""
+                    }
+                    src={
+                      video.videoUrl.startsWith(
+                        "http"
+                      )
+                        ? video.videoUrl
+                        : `http://localhost:5000${video.videoUrl}`
+                    }
+                  />
+
+                  <div
+                    className="play-overlay"
+                    onClick={() =>
+                      openVideo(video)
+                    }
+                  >
+                    <FaPlay />
+                  </div>
+                </div>
+
+                <div className="course-content">
+                  <h3>{video.title}</h3>
+
+                  <button
+                    className="start-btn"
+                    onClick={() =>
+                      openVideo(video)
+                    }
+                  >
+                    Start Learning
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ================= VIDEO PLAYER ================= */}
+
+      {selectedVideo && (
+        <div className="video-modal">
+          <div className="video-popup">
+            <button
+              className="close-btn"
+              onClick={() =>
+                setSelectedVideo(null)
+              }
+            >
+              ✕
+            </button>
+
+            <video
+              ref={playerRef}
+              controls
+              autoPlay
+              onTimeUpdate={saveProgress}
+              src={
+                selectedVideo.videoUrl.startsWith(
+                  "http"
+                )
+                  ? selectedVideo.videoUrl
+                  : `http://localhost:5000${selectedVideo.videoUrl}`
+              }
+            />
+
+            <div className="popup-content">
+              <h3>{selectedVideo.title}</h3>
+
+              <div className="popup-progress">
+                Progress:{" "}
+                {progressMap[
+                  selectedVideo._id
+                ]?.percent || 0}
+                %
+              </div>
+
+              <div className="progress-bar">
+                <div
+                  className="progress-fill"
+                  style={{
+                    width: `${
+                      progressMap[
+                        selectedVideo._id
+                      ]?.percent || 0
+                    }%`,
+                  }}
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

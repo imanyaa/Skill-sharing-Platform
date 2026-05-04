@@ -24,15 +24,18 @@ const FirstTimeSetup = ({ onClose }) => {
   const [message, setMessage] = useState("");
 
   const handleChange = (e) => {
+
     const { name, value, type, checked } = e.target;
 
     setFormData({
       ...formData,
       [name]: type === "checkbox" ? checked : value
     });
+
   };
 
   const handleSubmit = async (e) => {
+
     e.preventDefault();
 
     setLoading(true);
@@ -42,59 +45,115 @@ const FirstTimeSetup = ({ onClose }) => {
 
       const user = auth.currentUser;
 
-      const response = await fetch("http://localhost:5000/api/profile", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          ...formData,
-          email: user?.email
-        })
-      });
+      // ✅ CHECK USER
+      if (!user) {
+
+        setMessage("❌ User not logged in");
+        setLoading(false);
+        return;
+
+      }
+
+      // ✅ SAVE EMAIL TO LOCAL STORAGE
+      localStorage.setItem("userEmail", user.email);
+
+      // ✅ SAVE PROFILE TO MONGODB
+      const response = await fetch(
+        `http://localhost:5000/api/profile/${user.email}`,
+        {
+
+          method: "PUT",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+
+            ...formData,
+
+            email: user.email
+
+          })
+
+        }
+      );
 
       const data = await response.json();
 
+      console.log("PROFILE RESPONSE:", data);
+
+      // ✅ SUCCESS
       if (response.ok) {
 
-        if (user) {
-          localStorage.setItem("userName_" + user.email, formData.name);
-          localStorage.setItem("firstLogin_" + user.email, "true");
-        }
+        localStorage.setItem(
+          "userName_" + user.email,
+          formData.name
+        );
+
+        localStorage.setItem(
+          "firstLogin_" + user.email,
+          "true"
+        );
 
         setMessage("✅ Profile saved successfully!");
 
         setTimeout(() => {
+
           onClose();
+
           navigate("/dashboard");
+
         }, 1200);
 
-      } else {
-        setMessage("❌ " + (data.message || "Failed to save"));
+      }
+
+      // ❌ FAILED
+      else {
+
+        setMessage(
+          "❌ " + (data.message || "Failed to save")
+        );
+
       }
 
     } catch (error) {
+
       console.log(error);
+
       setMessage("❌ Cannot connect to server");
+
     }
 
     setLoading(false);
+
   };
 
   return (
+
     <div className="modal-overlay">
 
       <div className="profile-box">
 
         {/* Top Image */}
+
         <div className="profile-image">
-          <img src={pop_u1} alt="Profile Setup" />
+
+          <img
+            src={pop_u1}
+            alt="Profile Setup"
+          />
+
         </div>
 
-        <h2>Complete Your Profile</h2>
+        <h2>
+          Complete Your Profile
+        </h2>
 
         <p className="subtitle">
+
           Fill your profile to start learning and sharing skills.
+
         </p>
 
         <form onSubmit={handleSubmit}>
@@ -102,9 +161,12 @@ const FirstTimeSetup = ({ onClose }) => {
           <div className="grid">
 
             {/* LEFT SIDE */}
+
             <div className="section">
 
-              <h3>Basic Info</h3>
+              <h3>
+                Basic Info
+              </h3>
 
               <input
                 type="text"
@@ -144,17 +206,30 @@ const FirstTimeSetup = ({ onClose }) => {
                 value={formData.role}
                 onChange={handleChange}
               >
-                <option value="Learner">Learner</option>
-                <option value="Skill Provider">Skill Provider</option>
-                <option value="Both">Both</option>
+
+                <option value="Learner">
+                  Learner
+                </option>
+
+                <option value="Skill Provider">
+                  Skill Provider
+                </option>
+
+                <option value="Both">
+                  Both
+                </option>
+
               </select>
 
             </div>
 
             {/* RIGHT SIDE */}
+
             <div className="section">
 
-              <h3>Skill Info</h3>
+              <h3>
+                Skill Info
+              </h3>
 
               <input
                 type="text"
@@ -169,9 +244,19 @@ const FirstTimeSetup = ({ onClose }) => {
                 value={formData.experience}
                 onChange={handleChange}
               >
-                <option>Beginner</option>
-                <option>Intermediate</option>
-                <option>Advanced</option>
+
+                <option>
+                  Beginner
+                </option>
+
+                <option>
+                  Intermediate
+                </option>
+
+                <option>
+                  Advanced
+                </option>
+
               </select>
 
               <div className="switch">
@@ -204,7 +289,8 @@ const FirstTimeSetup = ({ onClose }) => {
 
           </div>
 
-          {/* Save Button */}
+          {/* SAVE BUTTON */}
+
           <div className="buttons-center">
 
             <button
@@ -212,19 +298,33 @@ const FirstTimeSetup = ({ onClose }) => {
               className="save"
               disabled={loading}
             >
-              {loading ? "Saving..." : "Save Profile"}
+
+              {loading
+                ? "Saving..."
+                : "Save Profile"}
+
             </button>
 
           </div>
 
         </form>
 
-        {message && <p className="message">{message}</p>}
+        {message && (
+
+          <p className="message">
+
+            {message}
+
+          </p>
+
+        )}
 
       </div>
 
     </div>
+
   );
+
 };
 
 export default FirstTimeSetup;

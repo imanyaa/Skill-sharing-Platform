@@ -28,11 +28,19 @@ export default function Courses() {
 
   const [rating, setRating] = useState(4);
 
-  /* NEW FEEDBACK STATES */
+  /* FEEDBACK STATES */
 
   const [feedback, setFeedback] = useState("");
 
   const [feedbacks, setFeedbacks] = useState([]);
+
+  /* POPUP MESSAGE */
+
+  const [popup, setPopup] = useState({
+    show: false,
+    message: "",
+    type: ""
+  });
 
   const videoRef = useRef(null);
 
@@ -42,6 +50,10 @@ export default function Courses() {
 
   }, []);
 
+  /* =========================
+     FETCH COURSES
+  ========================= */
+
   const fetchCourses = async () => {
 
     try {
@@ -50,11 +62,13 @@ export default function Courses() {
         "http://localhost:5000/api/courses"
       );
 
+      console.log("COURSES:", res.data);
+
       setCourses(res.data);
 
     } catch (err) {
 
-      console.log(err);
+      console.log("COURSE ERROR:", err);
 
     } finally {
 
@@ -64,9 +78,40 @@ export default function Courses() {
 
   };
 
-  /* OPEN COURSE */
+  /* =========================
+     FETCH FEEDBACKS
+  ========================= */
 
-  const openCourse = (course) => {
+  const fetchFeedbacks = async (courseId) => {
+
+    try {
+
+      const res = await axios.get(
+        `http://localhost:5000/api/feedback/${courseId}`
+      );
+
+      console.log("FEEDBACKS:", res.data);
+
+      setFeedbacks(res.data);
+
+    } catch (err) {
+
+      console.log(
+        "FETCH FEEDBACK ERROR:",
+        err
+      );
+
+    }
+
+  };
+
+  /* =========================
+     OPEN COURSE
+  ========================= */
+
+  const openCourse = async (course) => {
+
+    console.log("OPENED COURSE:", course);
 
     setSelectedCourse(course);
 
@@ -74,7 +119,11 @@ export default function Courses() {
 
     setCompletedVideos([]);
 
-    setFeedbacks([]);
+    if (course?._id) {
+
+      await fetchFeedbacks(course._id);
+
+    }
 
   };
 
@@ -92,7 +141,9 @@ export default function Courses() {
         100
       : 0;
 
-  /* VIDEO END */
+  /* =========================
+     VIDEO END
+  ========================= */
 
   const handleVideoEnd = () => {
 
@@ -107,8 +158,6 @@ export default function Courses() {
 
     }
 
-    /* AUTO NEXT */
-
     if (
       currentVideoIndex <
       selectedCourse.videos.length - 1
@@ -122,7 +171,9 @@ export default function Courses() {
 
   };
 
-  /* MANUAL COMPLETE */
+  /* =========================
+     MANUAL COMPLETE
+  ========================= */
 
   const markAsComplete = () => {
 
@@ -141,24 +192,157 @@ export default function Courses() {
 
   };
 
-  /* SUBMIT FEEDBACK */
+  /* =========================
+     SHOW POPUP
+  ========================= */
 
-  const submitFeedback = () => {
+  const showPopup = (message, type) => {
 
-    if (!feedback.trim()) return;
+    setPopup({
+      show: true,
+      message,
+      type
+    });
 
-    const newFeedback = {
-      text: feedback,
-      rating: rating,
-      date: new Date().toLocaleDateString()
-    };
+    setTimeout(() => {
 
-    setFeedbacks((prev) => [
-      newFeedback,
-      ...prev
-    ]);
+      setPopup({
+        show: false,
+        message: "",
+        type: ""
+      });
 
-    setFeedback("");
+    }, 3000);
+
+  };
+
+  /* =========================
+     SUBMIT FEEDBACK
+  ========================= */
+
+  const submitFeedback = async () => {
+
+    console.log(
+      "SELECTED COURSE:",
+      selectedCourse
+    );
+
+    console.log(
+      "COURSE ID:",
+      selectedCourse?._id
+    );
+
+    console.log(
+      "FEEDBACK:",
+      feedback
+    );
+
+    console.log(
+      "RATING:",
+      rating
+    );
+
+    if (!selectedCourse?._id) {
+
+      showPopup(
+        "Course ID missing",
+        "error"
+      );
+
+      return;
+
+    }
+
+    if (!feedback.trim()) {
+
+      showPopup(
+        "Please write feedback first",
+        "error"
+      );
+
+      return;
+
+    }
+
+    try {
+
+      const payload = {
+
+        courseId: String(
+          selectedCourse._id
+        ),
+
+        text: feedback,
+
+        rating: Number(rating)
+
+      };
+
+      console.log(
+        "SENDING PAYLOAD:",
+        payload
+      );
+
+      const response = await axios.post(
+        "http://localhost:5000/api/feedback",
+        payload,
+        {
+          headers: {
+            "Content-Type":
+              "application/json"
+          }
+        }
+      );
+
+      console.log(
+        "SUCCESS RESPONSE:",
+        response.data
+      );
+
+      /* ADD FEEDBACK DIRECTLY */
+
+      setFeedbacks((prev) => [
+        response.data,
+        ...prev
+      ]);
+
+      /* RESET */
+
+      setFeedback("");
+
+      setRating(4);
+
+      /* SUCCESS POPUP */
+
+      showPopup(
+        "Feedback submitted successfully!",
+        "success"
+      );
+
+    } catch (err) {
+
+      console.log(
+        "FULL ERROR:",
+        err
+      );
+
+      console.log(
+        "ERROR RESPONSE:",
+        err.response?.data
+      );
+
+      console.log(
+        "ERROR MESSAGE:",
+        err.message
+      );
+
+      showPopup(
+        err.response?.data?.message ||
+          "Failed to submit feedback",
+        "error"
+      );
+
+    }
 
   };
 
@@ -177,6 +361,40 @@ export default function Courses() {
   return (
 
     <div className="courses-page">
+
+      {/* POPUP */}
+
+      {popup.show && (
+
+        <div
+          className={`popup-message ${popup.type}`}
+        >
+
+          {popup.message}
+
+        </div>
+
+      )}
+
+      {/* PAGE TITLE */}
+
+      {!selectedCourse && (
+
+        <div className="courses-page-header">
+
+          <div>
+
+            <h1>Courses</h1>
+
+            <p>
+              Explore all learning courses and continue your journey
+            </p>
+
+          </div>
+
+        </div>
+
+      )}
 
       {/* COURSE LIST */}
 
@@ -202,8 +420,6 @@ export default function Courses() {
                 key={course._id}
                 onClick={() => openCourse(course)}
               >
-
-                {/* THUMBNAIL */}
 
                 <div className="course-thumbnail">
 
@@ -233,8 +449,6 @@ export default function Courses() {
                   </div>
 
                 </div>
-
-                {/* CONTENT */}
 
                 <div className="course-content">
 
@@ -274,15 +488,23 @@ export default function Courses() {
 
       ) : (
 
-        /* =====================
-           COURSE PLAYER
-        ===================== */
-
         <div className="course-player-page">
 
           {/* LEFT */}
 
           <div className="player-left">
+
+            <div className="course-player-header">
+
+              <h1>
+                {selectedCourse.title}
+              </h1>
+
+              <p>
+                {selectedCourse.description}
+              </p>
+
+            </div>
 
             {/* VIDEO */}
 
@@ -342,7 +564,7 @@ export default function Courses() {
 
             </div>
 
-            {/* ================= FEEDBACK SECTION ================= */}
+            {/* FEEDBACK */}
 
             <div className="feedback-section">
 
@@ -391,19 +613,6 @@ export default function Courses() {
                 }
               />
 
-              {/* BUTTON */}
-
-              <button
-                className="feedback-btn"
-                onClick={submitFeedback}
-              >
-
-                <FaPaperPlane />
-
-                Submit Feedback
-
-              </button>
-
               {/* FEEDBACK LIST */}
 
               <div className="feedback-list">
@@ -427,7 +636,7 @@ export default function Courses() {
 
                         <div className="feedback-rating">
 
-                          {[1,2,3,4,5].map((s) => (
+                          {[1, 2, 3, 4, 5].map((s) => (
 
                             item.rating >= s ? (
                               <FaStar key={s} />
@@ -440,7 +649,9 @@ export default function Courses() {
                         </div>
 
                         <span>
-                          {item.date}
+                          {new Date(
+                            item.createdAt
+                          ).toLocaleDateString()}
                         </span>
 
                       </div>
@@ -457,6 +668,19 @@ export default function Courses() {
 
               </div>
 
+              {/* BUTTON */}
+
+              <button
+                className="feedback-btn"
+                onClick={submitFeedback}
+              >
+
+                <FaPaperPlane />
+
+                Submit Feedback
+
+              </button>
+
             </div>
 
           </div>
@@ -464,8 +688,6 @@ export default function Courses() {
           {/* RIGHT */}
 
           <div className="player-right">
-
-            {/* TOP */}
 
             <div className="sidebar-top">
 

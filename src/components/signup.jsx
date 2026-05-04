@@ -29,7 +29,7 @@ const SignUpPage = () => {
         email,
         password
       );
-
+localStorage.setItem("userEmail", email);
       alert("Account created successfully!");
 
       // Show profile setup modal before going to dashboard
